@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Portfolio · GSAP + Tailwind</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    container: { center: true, padding: '1rem' },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- GSAP + Plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollToPlugin.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollSmoother.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/Flip.min.js" defer></script>
+
+    <!-- App JS -->
+    <script src="./main.js" defer></script>
+</head>
+
+<body class="bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-100">
+    <div id="smooth-wrapper">
+        <!-- Header outside transformed content to keep it fixed correctly -->
+        <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-colors">
+            <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+                <a href="#hero" class="flex items-center gap-2 font-semibold tracking-tight">
+                    <span
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-white">MB</span>
+                    <span>MeraBacha</span>
+                </a>
+
+                <div class="hidden items-center gap-6 md:flex">
+                    <a class="nav-link hover:text-brand-500" href="#hero">Intro</a>
+                    <a class="nav-link hover:text-brand-500" href="#about">About</a>
+                    <a class="nav-link hover:text-brand-500" href="#work">Work</a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="theme-toggle" class="btn subtle" aria-pressed="false" aria-label="Toggle dark mode">
+                        <span class="sr-only">Toggle theme</span>
+                        <svg class="sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <circle cx="12" cy="12" r="4" />
+                            <path
+                                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M5 19l1.5-1.5" />
+                        </svg>
+                        <svg class="moon h-5 w-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </button>
+                    <button id="menu-btn" class="btn subtle md:hidden" aria-expanded="false" aria-controls="mobile-nav">
+                        <span class="sr-only">Open menu</span>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </nav>
+            <div id="mobile-nav"
+                class="md:hidden hidden border-t border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+                <div class="mx-auto max-w-7xl px-4 py-3">
+                    <div class="flex flex-col gap-3">
+                        <a class="nav-link" href="#hero">Intro</a>
+                        <a class="nav-link" href="#about">About</a>
+                        <a class="nav-link" href="#work">Work</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="smooth-content" class="pt-0">
+            <section id="hero" class="hero relative h-[100svh] overflow-hidden">
+                <!-- Background Gradient + Blobs (parallax layers) -->
+                <div class="hero-bg absolute inset-0 -z-10">
+                    <canvas id="hero-particles" class="particle-canvas"></canvas>
+                    <div class="blob absolute -left-28 -top-24 h-80 w-80 rounded-full blur-3xl" data-speed="0.5"></div>
+                    <div class="blob absolute -right-24 top-10 h-72 w-72 rounded-full blur-3xl" data-speed="0.8"></div>
+                    <div class="blob absolute bottom-0 left-1/3 h-96 w-96 translate-y-1/3 rounded-full blur-3xl"
+                        data-speed="1.2"></div>
+                </div>
+
+                <!-- Foreground visual (masked reveal) -->
+                <div class="hero-stage relative z-10 mx-auto flex h-full max-w-7xl items-center px-6">
+                    <div class="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-2">
+                        <div class="space-y-6">
+                            <h1 class="hero-title text-5xl font-extrabold tracking-tight md:text-7xl">
+                                <span class="line block" data-split>Beyond Design</span>
+                                <span class="line block" data-split>Into Experience</span>
+                            </h1>
+                            <div class="hero-sub inline-flex max-w-md items-center gap-3 rounded-2xl px-4 py-3">
+                                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                                <p class="text-sm text-slate-200/90">Motion-first interfaces, crafted with GSAP.</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex justify-center">
+                            <div
+                                class="hero-visual relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl ring-1 ring-white/10">
+                                <img src="./assets/blob1.svg" alt="Visual"
+                                    class="absolute inset-0 h-full w-full object-cover" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scroll cue -->
+                <div
+                    class="scroll-indicator pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-xs text-slate-200/70">
+                    Scroll
+                </div>
+            </section>
+
+            <!-- Placeholder to drive the pinned scene -->
+            <section class="h-[150svh]"></section>
+
+            <!-- About: pinned scrollytelling -->
+            <section id="about" class="about relative overflow-hidden py-24">
+                <div class="container mx-auto max-w-6xl px-6">
+                    <div class="grid grid-cols-1 items-start gap-12 md:grid-cols-2">
+                        <div>
+                            <h2 class="about-title text-3xl font-bold tracking-tight md:text-5xl">
+                                <span class="line block" data-split>Full‑Stack Developer</span>
+                                <span class="line block" data-split>3+ Years Experience</span>
+                            </h2>
+                            <p class="about-copy mt-4 max-w-prose text-slate-300/90">
+                                I craft end‑to‑end products with modern stacks — from fast, accessible UIs to robust
+                                APIs and data layers.
+                            </p>
+
+                            <div class="about-stats mt-8 grid grid-cols-3 gap-4">
+                                <div class="stat">
+                                    <div class="num" data-count="3">0</div>
+                                    <div class="label">Years</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="num" data-count="12">0</div>
+                                    <div class="label">Stacks</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="num" data-count="50">0</div>
+                                    <div class="label">Repos</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="about-controls mb-4 flex flex-wrap gap-2">
+                                <button class="tag-filter active" data-filter="all">All</button>
+                                <button class="tag-filter" data-filter="frontend">Frontend</button>
+                                <button class="tag-filter" data-filter="backend">Backend</button>
+                                <button class="tag-filter" data-filter="db">Databases</button>
+                            </div>
+                            <div class="tag-grid" id="tag-grid">
+                                <span class="tag" data-group="frontend">React</span>
+                                <span class="tag" data-group="frontend">Next.js</span>
+                                <span class="tag" data-group="frontend">Tailwind</span>
+                                <span class="tag" data-group="backend">Node.js</span>
+                                <span class="tag" data-group="backend">Nest.js</span>
+                                <span class="tag" data-group="backend">Express</span>
+                                <span class="tag" data-group="db">MongoDB</span>
+                                <span class="tag" data-group="db">PostgreSQL</span>
+                                <span class="tag" data-group="db">MSSQL</span>
+                                <span class="tag" data-group="backend">REST</span>
+                                <span class="tag" data-group="backend">GraphQL</span>
+                                <span class="tag" data-group="frontend">GSAP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Work: horizontal gallery -->
+            <section id="work" class="work relative overflow-hidden py-24">
+                <div class="container mx-auto px-0">
+                    <div class="work-stage">
+                        <div class="work-track" id="work-track">
+                            <article class="work-card">
+                                <div class="work-media"></div>
+                                <h3 class="work-title">Finance Dashboard</h3>
+                                <p class="work-desc">Next.js + Nest.js, role-based analytics, charts.</p>
+                            </article>
+                            <article class="work-card">
+                                <div class="work-media"></div>
+                                <h3 class="work-title">E‑commerce Platform</h3>
+                                <p class="work-desc">MERN stack, payments, admin CMS.</p>
+                            </article>
+                            <article class="work-card">
+                                <div class="work-media"></div>
+                                <h3 class="work-title">SaaS Marketing Site</h3>
+                                <p class="work-desc">Next.js + GSAP kinetic typography.</p>
+                            </article>
+                            <article class="work-card">
+                                <div class="work-media"></div>
+                                <h3 class="work-title">Realtime Chat</h3>
+                                <p class="work-desc">WebSockets, presence, moderation.</p>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Experience: pinned timeline -->
+            <section id="experience" class="experience relative overflow-hidden py-24">
+                <div class="container mx-auto max-w-6xl px-6">
+                    <div class="exp-grid grid grid-cols-[1fr] gap-10 md:grid-cols-[280px,1fr]">
+                        <div class="exp-left relative">
+                            <h2 class="text-3xl font-bold tracking-tight md:text-5xl">Experience</h2>
+                            <div class="exp-line mt-6 h-full w-1 rounded-full bg-white/10">
+                                <div class="exp-line-progress h-1/6 w-full rounded-full bg-brand-500"></div>
+                            </div>
+                        </div>
+                        <div class="exp-right">
+                            <div class="exp-step">
+                                <h3 class="exp-role">Full‑Stack Developer · 2022 — Present</h3>
+                                <p class="exp-desc">MERN + Nest.js, building dashboards, microservices, and
+                                    pixel‑perfect product UIs.</p>
+                                <div class="exp-tags"><span>Next.js</span><span>Nest.js</span><span>GSAP</span></div>
+                            </div>
+                            <div class="exp-step">
+                                <h3 class="exp-role">Frontend Engineer · 2021 — 2022</h3>
+                                <p class="exp-desc">Animation-led landing pages, component libraries, and performance
+                                    tooling.</p>
+                                <div class="exp-tags"><span>React</span><span>Tailwind</span><span>Vite</span></div>
+                            </div>
+                            <div class="exp-step">
+                                <h3 class="exp-role">Backend Engineer · 2020 — 2021</h3>
+                                <p class="exp-desc">API design, DB modeling, auth, and observability for services.</p>
+                                <div class="exp-tags">
+                                    <span>Express</span><span>MongoDB</span><span>PostgreSQL</span><span>MSSQL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tech Orbit -->
+            <section id="orbit" class="orbit relative overflow-hidden py-24">
+                <div class="container mx-auto max-w-5xl px-6">
+                    <h2 class="mb-10 text-center text-3xl font-bold tracking-tight md:text-5xl">Stack Orbit</h2>
+                    <div class="orbit-stage relative mx-auto aspect-square w-full max-w-3xl">
+                        <div
+                            class="orbit-core absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10 backdrop-blur">
+                        </div>
+                        <div
+                            class="orbit-ring r1 absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10">
+                            <span class="logo" style="--a:0deg">React</span>
+                            <span class="logo" style="--a:72deg">Next.js</span>
+                            <span class="logo" style="--a:144deg">GSAP</span>
+                            <span class="logo" style="--a:216deg">Tailwind</span>
+                            <span class="logo" style="--a:288deg">TypeScript</span>
+                        </div>
+                        <div
+                            class="orbit-ring r2 absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10">
+                            <span class="logo" style="--a:0deg">Node.js</span>
+                            <span class="logo" style="--a:60deg">Nest.js</span>
+                            <span class="logo" style="--a:120deg">Express</span>
+                            <span class="logo" style="--a:180deg">MongoDB</span>
+                            <span class="logo" style="--a:240deg">PostgreSQL</span>
+                            <span class="logo" style="--a:300deg">MSSQL</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cases with FLIP overlays -->
+            <section id="cases" class="cases relative overflow-hidden py-24">
+                <div class="container mx-auto max-w-6xl px-6">
+                    <h2 class="mb-10 text-center text-3xl font-bold tracking-tight md:text-5xl">Case Studies</h2>
+                    <div class="cases-grid grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <article class="case-card" data-case="case1">
+                            <div class="case-media"></div>
+                            <h3 class="case-title">FinOps Intelligence</h3>
+                            <p class="case-desc">Cost analytics, anomaly detection, smart budgets.</p>
+                        </article>
+                        <article class="case-card" data-case="case2">
+                            <div class="case-media"></div>
+                            <h3 class="case-title">Checkout Accelerator</h3>
+                            <p class="case-desc">Conversion‑optimized checkout and subscriptions.</p>
+                        </article>
+                        <article class="case-card" data-case="case3">
+                            <div class="case-media"></div>
+                            <h3 class="case-title">Team Presence</h3>
+                            <p class="case-desc">Realtime chat, presence, moderation, roles.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+
+</html>
