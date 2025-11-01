@@ -37,6 +37,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
 
     <!-- GSAP + Plugins -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
@@ -56,14 +57,19 @@
             <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
                 <a href="#hero" class="flex items-center gap-2 font-semibold tracking-tight">
                     <span
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-white">MB</span>
-                    <span>MeraBacha</span>
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-white">MN</span>
+                    <span>Muhammad Naeem</span>
                 </a>
 
                 <div class="hidden items-center gap-6 md:flex">
                     <a class="nav-link hover:text-brand-500" href="#hero">Intro</a>
+                    <a class="nav-link hover:text-brand-500" href="#skills">Skills</a>
                     <a class="nav-link hover:text-brand-500" href="#about">About</a>
                     <a class="nav-link hover:text-brand-500" href="#work">Work</a>
+                    <a class="nav-link hover:text-brand-500" href="#experience">Experience</a>
+                    <a class="nav-link hover:text-brand-500" href="#orbit">Orbit</a>
+                    <a class="nav-link hover:text-brand-500" href="#cases">Cases</a>
+                    <a class="nav-link hover:text-brand-500" href="#contact">Contact</a>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -93,8 +99,13 @@
                 <div class="mx-auto max-w-7xl px-4 py-3">
                     <div class="flex flex-col gap-3">
                         <a class="nav-link" href="#hero">Intro</a>
+                        <a class="nav-link" href="#skills">Skills</a>
                         <a class="nav-link" href="#about">About</a>
                         <a class="nav-link" href="#work">Work</a>
+                        <a class="nav-link" href="#experience">Experience</a>
+                        <a class="nav-link" href="#orbit">Orbit</a>
+                        <a class="nav-link" href="#cases">Cases</a>
+                        <a class="nav-link" href="#contact">Contact</a>
                     </div>
                 </div>
             </div>
@@ -116,12 +127,17 @@
                     <div class="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-2">
                         <div class="space-y-6">
                             <h1 class="hero-title text-5xl font-extrabold tracking-tight md:text-7xl">
-                                <span class="line block" data-split>Beyond Design</span>
-                                <span class="line block" data-split>Into Experience</span>
+                                <span class="line block" data-split>Muhammad Naeem</span>
+                                <span class="line block" data-split>Full‑Stack Developer</span>
                             </h1>
                             <div class="hero-sub inline-flex max-w-md items-center gap-3 rounded-2xl px-4 py-3">
                                 <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                                <p class="text-sm text-slate-200/90">Motion-first interfaces, crafted with GSAP.</p>
+                                <p class="text-sm text-slate-200/90">Lahore, Pakistan • +92‑315‑1921060 • <a
+                                        class="underline hover:no-underline"
+                                        href="mailto:m.naeem66622@outlook.com">m.naeem66622@outlook.com</a> • <a
+                                        class="underline hover:no-underline"
+                                        href="https://www.linkedin.com/in/m-naeem66622" target="_blank"
+                                        rel="noreferrer">LinkedIn</a></p>
                             </div>
                         </div>
 
@@ -142,8 +158,51 @@
                 </div>
             </section>
 
-            <!-- Placeholder to drive the pinned scene -->
-            <section class="h-[150svh]"></section>
+            <!-- Placeholder to drive the pinned scene
+            <section class="h-[50svh]"></section> -->
+
+            <!-- Skills: branded icon grid -->
+            <section id="skills" class="skills relative overflow-hidden py-24">
+                <div class="container mx-auto max-w-6xl px-6 min-h-[100vh]">
+                    <div class="mx-auto mb-10 max-w-2xl text-center">
+                        <h2 class="text-3xl font-bold md:text-5xl">Skills</h2>
+                        <p class="mt-3 text-slate-300/85">Core technologies I work with day‑to‑day.</p>
+                    </div>
+                    <div class="skills-field mt-12" id="skills-field">
+                        <div class="skill-token"><i class="devicon-react-original colored"></i><span>React</span></div>
+                        <div class="skill-token"><i class="devicon-nextjs-plain"></i><span>Next.js</span></div>
+                        <div class="skill-token"><i class="devicon-nestjs-plain colored"></i><span>Nest.js</span></div>
+                        <div class="skill-token"><i class="devicon-nodejs-plain colored"></i><span>Node.js</span></div>
+                        <div class="skill-token"><i class="devicon-typescript-plain colored"></i><span>TypeScript</span>
+                        </div>
+                        <div class="skill-token"><i class="devicon-html5-plain colored"></i><span>HTML5</span>
+                        </div>
+                        <div class="skill-token"><i class="devicon-css3-plain colored"></i><span>CSS3</span>
+                        </div>
+                        <div class="skill-token"><i class="devicon-javascript-plain colored"></i><span>JavaScript</span>
+                        </div>
+                        <div class="skill-token"><i class="devicon-tailwindcss-plain colored"></i><span>Tailwind</span>
+                        </div>
+                        <div class="skill-token"><i class="devicon-materialui-plain colored"></i><span>MUI</span></div>
+                        <div class="skill-token"><i class="devicon-express-original"></i><span>Express</span></div>
+                        <div class="skill-token"><i class="devicon-graphql-plain colored"></i><span>GraphQL</span></div>
+                        <div class="skill-token"><i class="devicon-mongodb-plain colored"></i><span>MongoDB</span></div>
+                        <div class="skill-token"><i class="devicon-postgresql-plain colored"></i><span>PostgreSQL</span>
+                        </div>
+                        <div class="skill-token"><i
+                                class="devicon-microsoftsqlserver-plain colored"></i><span>MSSQL</span></div>
+                        <div class="skill-token"><i class="devicon-docker-plain colored"></i><span>Docker</span></div>
+                        <div class="skill-token"><i class="devicon-github-original"></i><span>GitHub</span></div>
+                        <div class="skill-token"><i class="devicon-azure-plain colored"></i><span>Azure</span></div>
+                        <div class="skill-token"><i class="devicon-vercel-original"></i><span>Vercel</span></div>
+                        <div class="skill-token"><i class="devicon-cypressio-plain"></i><span>Cypress</span>
+                        </div>
+                        <div class="skill-token"><i class="devicon-nginx-original colored"></i><span>Nginx</span></div>
+                        <div class="skill-token"><i
+                                class="devicon-tensorflow-original colored"></i><span>TensorFlow</span></div>
+                    </div>
+                </div>
+            </section>
 
             <!-- About: pinned scrollytelling -->
             <section id="about" class="about relative overflow-hidden py-24">
@@ -155,8 +214,9 @@
                                 <span class="line block" data-split>3+ Years Experience</span>
                             </h2>
                             <p class="about-copy mt-4 max-w-prose text-slate-300/90">
-                                I craft end‑to‑end products with modern stacks — from fast, accessible UIs to robust
-                                APIs and data layers.
+                                Full‑stack engineer (MERN, Nest.js, Next.js) delivering products end‑to‑end. 25+
+                                projects, platforms processing $2M+ annually, 3 hackathons, runner‑up in competitive
+                                coding.
                             </p>
 
                             <div class="about-stats mt-8 grid grid-cols-3 gap-4">
@@ -165,12 +225,12 @@
                                     <div class="label">Years</div>
                                 </div>
                                 <div class="stat">
-                                    <div class="num" data-count="12">0</div>
-                                    <div class="label">Stacks</div>
+                                    <div class="num" data-count="25">0</div>
+                                    <div class="label">Projects</div>
                                 </div>
                                 <div class="stat">
-                                    <div class="num" data-count="50">0</div>
-                                    <div class="label">Repos</div>
+                                    <div class="num" data-count="3">0</div>
+                                    <div class="label">Hackathons</div>
                                 </div>
                             </div>
                         </div>
@@ -207,23 +267,24 @@
                         <div class="work-track" id="work-track">
                             <article class="work-card">
                                 <div class="work-media"></div>
-                                <h3 class="work-title">Finance Dashboard</h3>
-                                <p class="work-desc">Next.js + Nest.js, role-based analytics, charts.</p>
+                                <h3 class="work-title">Paynuer (Zelle Automation)</h3>
+                                <p class="work-desc">Automated $1.4M Zelle receipt processing; dashboards & workflows.
+                                </p>
                             </article>
                             <article class="work-card">
                                 <div class="work-media"></div>
-                                <h3 class="work-title">E‑commerce Platform</h3>
-                                <p class="work-desc">MERN stack, payments, admin CMS.</p>
+                                <h3 class="work-title">Good Night Planes</h3>
+                                <p class="work-desc">Hangar rental platform with chat and Google Maps integration.</p>
                             </article>
                             <article class="work-card">
                                 <div class="work-media"></div>
-                                <h3 class="work-title">SaaS Marketing Site</h3>
-                                <p class="work-desc">Next.js + GSAP kinetic typography.</p>
+                                <h3 class="work-title">GrowNature AI Plant Store</h3>
+                                <p class="work-desc">Image-based plant search, booking, and caretaking flow.</p>
                             </article>
                             <article class="work-card">
                                 <div class="work-media"></div>
-                                <h3 class="work-title">Realtime Chat</h3>
-                                <p class="work-desc">WebSockets, presence, moderation.</p>
+                                <h3 class="work-title">SimmingAI Platform</h3>
+                                <p class="work-desc">Next.js UI, Storybook design system, CI/CD on Azure.</p>
                             </article>
                         </div>
                     </div>
@@ -242,23 +303,35 @@
                         </div>
                         <div class="exp-right">
                             <div class="exp-step">
-                                <h3 class="exp-role">Full‑Stack Developer · 2022 — Present</h3>
-                                <p class="exp-desc">MERN + Nest.js, building dashboards, microservices, and
-                                    pixel‑perfect product UIs.</p>
-                                <div class="exp-tags"><span>Next.js</span><span>Nest.js</span><span>GSAP</span></div>
-                            </div>
-                            <div class="exp-step">
-                                <h3 class="exp-role">Frontend Engineer · 2021 — 2022</h3>
-                                <p class="exp-desc">Animation-led landing pages, component libraries, and performance
-                                    tooling.</p>
-                                <div class="exp-tags"><span>React</span><span>Tailwind</span><span>Vite</span></div>
-                            </div>
-                            <div class="exp-step">
-                                <h3 class="exp-role">Backend Engineer · 2020 — 2021</h3>
-                                <p class="exp-desc">API design, DB modeling, auth, and observability for services.</p>
+                                <h3 class="exp-role">GrowthRune Inc, Dubai · Aug 2025 — Present</h3>
+                                <p class="exp-desc">Next.js + Express.js developer for SimmingAI; design system in
+                                    Storybook; CI/CD with GitHub Actions, Chromatic, Azure; security audits and
+                                    performance improvements.</p>
                                 <div class="exp-tags">
-                                    <span>Express</span><span>MongoDB</span><span>PostgreSQL</span><span>MSSQL</span>
+                                    <span>Next.js</span><span>Express.js</span><span>Storybook</span><span>Azure</span>
                                 </div>
+                            </div>
+                            <div class="exp-step">
+                                <h3 class="exp-role">Jaytron Labs, Lahore · Aug 2024 — Jul 2025</h3>
+                                <p class="exp-desc">React.js + Nest.js for hangar rental platform; Google Maps; MSSQL;
+                                    Dockerized deployments on Azure; CI/CD pipelines.</p>
+                                <div class="exp-tags">
+                                    <span>React</span><span>Nest.js</span><span>MSSQL</span><span>Docker</span>
+                                </div>
+                            </div>
+                            <div class="exp-step">
+                                <h3 class="exp-role">xSpark Solutions · Oct 2023 — Jul 2024</h3>
+                                <p class="exp-desc">MERN stack; built GrowNature AI plant store; automated $1.4M Zelle
+                                    processing; PM2 + Nginx on VPS; Vercel for frontends.</p>
+                                <div class="exp-tags">
+                                    <span>React</span><span>Express</span><span>MongoDB</span><span>Vercel</span>
+                                </div>
+                            </div>
+                            <div class="exp-step">
+                                <h3 class="exp-role">Brackets Pvt Ltd, Gujranwala · Jul 2023 — Sep 2023</h3>
+                                <p class="exp-desc">MERN Stack Intern; best performer among 200+; only intern offered
+                                    full‑time role.</p>
+                                <div class="exp-tags"><span>MERN</span><span>Git</span></div>
                             </div>
                         </div>
                     </div>
@@ -301,19 +374,36 @@
                     <div class="cases-grid grid grid-cols-1 gap-6 md:grid-cols-3">
                         <article class="case-card" data-case="case1">
                             <div class="case-media"></div>
-                            <h3 class="case-title">FinOps Intelligence</h3>
-                            <p class="case-desc">Cost analytics, anomaly detection, smart budgets.</p>
+                            <h3 class="case-title">Paynuer (Zelle Automation)</h3>
+                            <p class="case-desc">$1.4M automated receipts; reconciliation, dashboards, workflow tools.
+                            </p>
                         </article>
                         <article class="case-card" data-case="case2">
                             <div class="case-media"></div>
-                            <h3 class="case-title">Checkout Accelerator</h3>
-                            <p class="case-desc">Conversion‑optimized checkout and subscriptions.</p>
+                            <h3 class="case-title">Good Night Planes</h3>
+                            <p class="case-desc">Hangar rental with real‑time chat, Maps, and payments.</p>
                         </article>
                         <article class="case-card" data-case="case3">
                             <div class="case-media"></div>
-                            <h3 class="case-title">Team Presence</h3>
-                            <p class="case-desc">Realtime chat, presence, moderation, roles.</p>
+                            <h3 class="case-title">GrowNature AI Plant Store</h3>
+                            <p class="case-desc">AI image search, caretaking booking, store UX.</p>
                         </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact CTA -->
+            <section id="contact" class="relative overflow-hidden py-24">
+                <div class="container mx-auto max-w-4xl px-6 text-center">
+                    <h2 class="mb-4 text-3xl font-bold tracking-tight md:text-5xl">Let’s build something great</h2>
+                    <p class="mb-6 text-slate-300/90">Lahore, Pakistan • +92‑315‑1921060 • <a
+                            class="underline hover:no-underline"
+                            href="mailto:m.naeem66622@outlook.com">m.naeem66622@outlook.com</a></p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <a href="mailto:m.naeem66622@outlook.com" class="btn primary hover-scale">Email Me</a>
+                        <a href="https://www.linkedin.com/in/m-naeem66622" target="_blank" rel="noreferrer"
+                            class="btn ghost hover-scale">LinkedIn</a>
+                        <a href="#work" class="btn ghost hover-scale">View Work</a>
                     </div>
                 </div>
             </section>

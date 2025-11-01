@@ -181,6 +181,13 @@ html.dark .project-card {
     letter-spacing: -0.02em;
 }
 
+/* Prevent initial flash before JS intro sets states */
+.hero-title,
+.hero-sub {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
 .hero-title .line {
     display: block;
     overflow: hidden;
@@ -498,6 +505,88 @@ html.dark .project-card {
     color: #e5e7eb;
     border-radius: 9999px;
     padding: 0.35rem 0.6rem;
+}
+
+
+/* ============================= */
+/* Skills Grid                   */
+/* ============================= */
+.skills-grid {
+    align-items: stretch;
+}
+
+.skill-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e5e7eb;
+    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+    will-change: transform;
+}
+
+.skill-card:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
+.skill-card span {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.skill-icon {
+    font-size: 42px;
+    line-height: 1;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
+}
+
+/* Interactive Skills Field */
+.skills-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: auto;
+}
+
+.skills {
+    position: relative;
+}
+
+.skills .container {
+    position: relative;
+    z-index: 1;
+}
+
+.skill-token {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e5e7eb;
+    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.4);
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    pointer-events: none;
+}
+
+.skill-token i {
+    font-size: 22px;
+}
+
+.skill-token span {
+    font-weight: 700;
+    font-size: 0.85rem;
 }
 
 

@@ -82,7 +82,8 @@ function initGSAP() {
     });
   }
 
-  // Build Awwwards-style hero sequence
+  // Hero: play intro on load, then enable scroll sequence
+  initHeroIntro(reduced);
   initHeroSequence(reduced);
 
   // About and Work sections
@@ -92,6 +93,8 @@ function initGSAP() {
   initTechOrbit(reduced);
   initCasesFLIP(reduced);
   initHeroParticles(reduced);
+  initSkillsSection(reduced);
+  initSkillsField(reduced);
 
   // Header background state on scroll
   const header = document.getElementById("site-header");
@@ -177,6 +180,316 @@ function initGSAP() {
       );
     });
   });
+}
+
+/* Skills grid animations + hover tilt */
+function initSkillsSection(reduced) {
+  const section = document.getElementById("skills");
+  if (!section || typeof gsap === "undefined") return;
+  const cards = section.querySelectorAll(".skill-card");
+  if (!cards.length) return; // legacy grid support only
+
+  // reveal
+  gsap.from(cards, {
+    opacity: 0,
+    scale: reduced ? 1 : 0.8,
+    y: reduced ? 0 : 16,
+    duration: reduced ? 0.01 : 0.7,
+    ease: "power2.out",
+    stagger: 0.05,
+    scrollTrigger: { trigger: section, start: "top 75%" },
+  });
+
+  // tilt hover
+  cards.forEach((card) => {
+    let bounds = null;
+    const reset = () =>
+      gsap.to(card, {
+        rotateX: 0,
+        rotateY: 0,
+        duration: 0.3,
+        ease: "power2.out",
+      });
+    card.addEventListener("mouseenter", () => {
+      bounds = card.getBoundingClientRect();
+    });
+    card.addEventListener("mousemove", (e) => {
+      if (!bounds) bounds = card.getBoundingClientRect();
+      const cx = bounds.left + bounds.width / 2;
+      const cy = bounds.top + bounds.height / 2;
+      const dx = (e.clientX - cx) / (bounds.width / 2);
+      const dy = (e.clientY - cy) / (bounds.height / 2);
+      gsap.to(card, {
+        rotateX: dy * -6,
+        rotateY: dx * 6,
+        transformPerspective: 600,
+        duration: 0.2,
+      });
+    });
+    card.addEventListener("mouseleave", reset);
+  });
+}
+
+/* Interactive Skills Field (physics + mouse repel) */
+let skillsFieldCtx = null;
+function initSkillsField(reduced) {
+  const field = document.getElementById("skills-field");
+  if (!field) return;
+  if (reduced) return; // keep static
+
+  // Configurable parameters (override via window.SKILLS_CONFIG)
+  const wc = (typeof window !== "undefined" && window.SKILLS_CONFIG) || {};
+  const cfg = {
+    baseSpeed: wc.baseSpeed ?? 0.55,
+    scrollBoost: wc.scrollBoost ?? 0.5,
+    damping: wc.damping ?? 0.968,
+    maxSpeed: wc.maxSpeed ?? 5,
+    separationStrength: wc.separationStrength ?? 0.0025,
+    sepGap: wc.sepGap ?? 8,
+    pointerRadius: wc.pointerRadius ?? 180,
+    pointerForce: wc.pointerForce ?? -0.00022,
+    restitution: wc.restitution ?? 0.92,
+    wallRestitution: wc.wallRestitution ?? 0.9,
+    inertiaGain: wc.inertiaGain ?? 0.002,
+    inertiaDamping: wc.inertiaDamping ?? 0.9,
+    inertiaAlign: wc.inertiaAlign ?? 0.65,
+  };
+
+  const tokens = Array.from(field.querySelectorAll(".skill-token"));
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  // lines canvas behind tokens
+  const linesCanvas = document.createElement("canvas");
+  linesCanvas.style.position = "absolute";
+  linesCanvas.style.inset = "0";
+  linesCanvas.style.pointerEvents = "none";
+  field.insertBefore(linesCanvas, field.firstChild);
+  const linesCtx = linesCanvas.getContext("2d");
+  const bounds = () => field.getBoundingClientRect();
+  let w = 0,
+    h = 0;
+  const pointer = { x: 0, y: 0, active: false };
+  let rafId = null;
+  let speedMul = cfg.baseSpeed;
+
+  const nodes = tokens.map((el) => ({
+    el,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    rad: 36,
+  }));
+
+  const resize = () => {
+    const r = bounds();
+    w = r.width;
+    h = r.height;
+    nodes.forEach((n) => {
+      if (!n.inited) {
+        n.x = Math.random() * w;
+        n.y = Math.random() * h;
+        n.vx = (Math.random() - 0.5) * 0.18;
+        n.vy = (Math.random() - 0.5) * 0.18;
+        n.inited = true;
+      }
+      const bw = n.el.offsetWidth || 70;
+      const bh = n.el.offsetHeight || 28;
+      n.rad = Math.max(bw, bh) * 0.5;
+    });
+    const cw = Math.max(1, Math.floor(w * DPR));
+    const ch = Math.max(1, Math.floor(h * DPR));
+    if (linesCanvas.width !== cw || linesCanvas.height !== ch) {
+      linesCanvas.width = cw;
+      linesCanvas.height = ch;
+      linesCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  let inertiaVy = 0;
+
+  const update = () => {
+    tokens.forEach((el) => {
+      el.style.willChange = "transform";
+    });
+
+    for (const n of nodes) {
+      // scroll inertia impulse: blend vertical impulse with current direction
+      const imp = inertiaVy;
+      if (imp !== 0) {
+        const sp = Math.hypot(n.vx, n.vy);
+        const ux = sp > 1e-4 ? n.vx / sp : 0;
+        const uy = sp > 1e-4 ? n.vy / sp : imp > 0 ? 1 : -1;
+        const align = cfg.inertiaAlign;
+        const mixX = align * ux * Math.abs(imp) * Math.sign(imp);
+        const mixY =
+          (1 - align) * imp + align * uy * Math.abs(imp) * Math.sign(imp);
+        n.vx += mixX;
+        n.vy += mixY;
+      }
+
+      // repulsion from pointer
+      if (pointer.active) {
+        const dx = pointer.x - n.x;
+        const dy = pointer.y - n.y;
+        const d2 = dx * dx + dy * dy;
+        const R = cfg.pointerRadius * DPR;
+        if (d2 < R * R) {
+          const f = cfg.pointerForce * (R * R - d2);
+          n.vx += f * dx;
+          n.vy += f * dy;
+        }
+      }
+
+      // integrate
+      n.vx *= cfg.damping;
+      n.vy *= cfg.damping;
+
+      // cap maximum speed
+      const maxSpeed = cfg.maxSpeed;
+      const sp2 = n.vx * n.vx + n.vy * n.vy;
+      if (sp2 > maxSpeed * maxSpeed) {
+        const s = Math.sqrt(sp2);
+        n.vx = (n.vx / s) * maxSpeed;
+        n.vy = (n.vy / s) * maxSpeed;
+      }
+      n.x += n.vx * speedMul;
+      n.y += n.vy * speedMul;
+
+      // wall bounce (elastic)
+      const e = cfg.wallRestitution;
+      if (n.x < n.rad) {
+        n.x = n.rad;
+        n.vx = Math.abs(n.vx) * e;
+      }
+      if (n.x > w - n.rad) {
+        n.x = w - n.rad;
+        n.vx = -Math.abs(n.vx) * e;
+      }
+      if (n.y < n.rad) {
+        n.y = n.rad;
+        n.vy = Math.abs(n.vy) * e;
+      }
+      if (n.y > h - n.rad) {
+        n.y = h - n.rad;
+        n.vy = -Math.abs(n.vy) * e;
+      }
+
+      n.el.style.transform = `translate3d(${n.x}px, ${n.y}px, 0)`;
+    }
+    // draw connection lines after positions/collisions
+    linesCtx.clearRect(0, 0, w, h);
+    const maxD = wc.linkDist ?? 180;
+    const baseOpacity = wc.linkOpacity ?? 0.35;
+    const baseWidth = wc.linkWidth ?? 1;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i],
+          b = nodes[j];
+        const ax = a.x + (a.hw || a.rad);
+        const ay = a.y + (a.hh || a.rad);
+        const bx = b.x + (b.hw || b.rad);
+        const by = b.y + (b.hh || b.rad);
+        const dx = bx - ax,
+          dy = by - ay;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < maxD * maxD) {
+          const d = Math.sqrt(d2);
+          const t = 1 - d / maxD;
+          const alpha = Math.max(0, Math.min(1, t)) * baseOpacity;
+          if (alpha > 0.01) {
+            linesCtx.strokeStyle = `rgba(148,163,184,${alpha})`;
+            linesCtx.lineWidth = Math.max(0.5, baseWidth * (0.5 + 0.5 * t));
+            linesCtx.beginPath();
+            linesCtx.moveTo(ax, ay);
+            linesCtx.lineTo(bx, by);
+            linesCtx.stroke();
+          }
+        }
+      }
+    }
+
+    // decay inertia
+    inertiaVy *= cfg.inertiaDamping;
+    // elastic collisions between tokens (equal mass)
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i],
+          b = nodes[j];
+        const dx = b.x - a.x,
+          dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        const minDist = a.rad + b.rad + cfg.sepGap;
+        if (d2 > 0 && d2 < minDist * minDist) {
+          const d = Math.sqrt(d2) || 1;
+          const nx = dx / d,
+            ny = dy / d;
+          // position correction (resolve penetration)
+          const overlap = (minDist - d) * 0.5;
+          a.x -= nx * overlap;
+          a.y -= ny * overlap;
+          b.x += nx * overlap;
+          b.y += ny * overlap;
+          // relative velocity along normal
+          const rvx = a.vx - b.vx;
+          const rvy = a.vy - b.vy;
+          const velN = rvx * nx + rvy * ny;
+          if (velN < 0) {
+            const jImp = (-(1 + cfg.restitution) * velN) / 2; // equal mass
+            const jx = jImp * nx,
+              jy = jImp * ny;
+            a.vx -= jx;
+            a.vy -= jy;
+            b.vx += jx;
+            b.vy += jy;
+          }
+        }
+      }
+    }
+
+    rafId = requestAnimationFrame(update);
+  };
+  rafId = requestAnimationFrame(update);
+
+  const onMove = (e) => {
+    const r = bounds();
+    pointer.x = e.clientX - r.left;
+    pointer.y = e.clientY - r.top;
+    pointer.active = true;
+  };
+  const host = document.getElementById("skills") || field;
+  host.addEventListener("mousemove", onMove);
+  host.addEventListener("mouseleave", () => (pointer.active = false));
+
+  // Speed up when section is scrolled
+  const st = ScrollTrigger.create({
+    trigger: host,
+    start: "top 80%",
+    end: "bottom 20%",
+    onUpdate: (self) => {
+      const v = typeof self.getVelocity === "function" ? self.getVelocity() : 0;
+      inertiaVy += (cfg.inertiaGain ?? 0.002) * v;
+    },
+  });
+
+  skillsFieldCtx = {
+    destroy() {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      host.removeEventListener("mousemove", onMove);
+      st.kill();
+    },
+  };
+
+  if (typeof window !== "undefined") {
+    window.SKILLS_API = window.SKILLS_API || {
+      getConfig: () => ({ ...cfg }),
+      setConfig: (partial) => {
+        window.SKILLS_CONFIG = { ...(window.SKILLS_CONFIG || {}), ...partial };
+      },
+    };
+  }
 }
 
 /* Navigation smooth scroll */
@@ -280,9 +593,6 @@ function initHeroSequence(reduced) {
   const hero = document.querySelector("#hero");
   if (!hero || typeof gsap === "undefined") return;
 
-  // Split headline lines into chars
-  hero.querySelectorAll("[data-split]").forEach((el) => splitByChar(el));
-
   // Reduced motion fallback: quick fades, no pinning
   if (reduced) {
     gsap.set(".hero-visual", { clipPath: "inset(0% 0% 0% 0%)" });
@@ -300,51 +610,15 @@ function initHeroSequence(reduced) {
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
-      id: "hero-pin",
+      id: "hero-scroll",
       trigger: hero,
       start: "top top",
-      end: "+=1800",
-      scrub: 1.1,
-      pin: true,
-      anticipatePin: 1,
+      end: "bottom top",
+      scrub: 0.6,
+      pin: false,
+      anticipatePin: 0,
     },
   });
-
-  // Intro fade for the whole hero
-  tl.from(hero, { opacity: 0, duration: 0.4, ease: "power2.out" }, 0);
-
-  // Reveal foreground visual via clip-path mask
-  tl.fromTo(
-    ".hero-visual",
-    { clipPath: "inset(0% 100% 0% 0%)" },
-    { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "power3.inOut" },
-    0.1
-  );
-
-  // Characters rise in with stagger
-  const chars = hero.querySelectorAll(".hero-title .char");
-  if (chars.length) {
-    tl.from(
-      chars,
-      {
-        yPercent: 120,
-        rotateX: -35,
-        opacity: 0,
-        transformOrigin: "50% 100%",
-        stagger: { each: 0.02, from: "edges" },
-        duration: 0.9,
-        ease: "power4.out",
-      },
-      0.15
-    );
-  }
-
-  // Subtitle glass card
-  tl.from(
-    ".hero-sub",
-    { opacity: 0, y: 18, duration: 0.6, ease: "power3.out" },
-    0.25
-  );
 
   // Layered parallax for blobs (data-speed)
   const layers = hero.querySelectorAll("[data-speed]");
@@ -359,6 +633,55 @@ function initHeroSequence(reduced) {
     { opacity: 0, y: 10, duration: 0.2, ease: "power1.out" },
     0.1
   );
+}
+
+/* Non-scrub intro for hero at page load */
+function initHeroIntro(reduced) {
+  const hero = document.querySelector("#hero");
+  if (!hero || typeof gsap === "undefined") return;
+  if (reduced) {
+    gsap.set(".hero-visual", { clipPath: "inset(0% 0% 0% 0%)" });
+    gsap.set([".hero-title", ".hero-sub"], {
+      clearProps: "all",
+      opacity: 1,
+      y: 0,
+    });
+    return;
+  }
+  // Ensure split once
+  hero.querySelectorAll("[data-split]").forEach((el) => {
+    if (!el.querySelector(".char")) splitByChar(el);
+  });
+  // Hard set initial states to avoid flicker before first frame
+  const chars = hero.querySelectorAll(".hero-title .char");
+  gsap.set([".hero-title", ".hero-sub"], { opacity: 0, y: 20 });
+  gsap.set(chars, {
+    yPercent: 120,
+    rotateX: -25,
+    opacity: 0,
+    transformOrigin: "50% 100%",
+  });
+  gsap.set(".hero-visual", { clipPath: "inset(0% 100% 0% 0%)" });
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  tl.from("header", { y: -30, opacity: 0, duration: 0.5 })
+    .to(".hero-title", { opacity: 1, y: 0, duration: 0.6 }, "-=0.2")
+    .to(
+      chars,
+      {
+        yPercent: 0,
+        rotateX: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.015,
+      },
+      "-=0.3"
+    )
+    .to(".hero-sub", { opacity: 1, y: 0, duration: 0.5 }, "-=0.4")
+    .to(
+      ".hero-visual",
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0, ease: "power3.out" },
+      "-=0.6"
+    );
 }
 
 /* Hero particles */
