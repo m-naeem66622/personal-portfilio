@@ -90,7 +90,7 @@ function initGSAP() {
   initAboutSequence(reduced);
   initWorkSection(reduced);
   initExperienceTimeline(reduced);
-  initTechOrbit(reduced);
+  // Orbit removed
   initCasesFLIP(reduced);
   initHeroParticles(reduced);
   initSkillsSection(reduced);
@@ -315,18 +315,19 @@ function initSkillsField(reduced) {
     });
 
     for (const n of nodes) {
-      // scroll inertia impulse: blend vertical impulse with current direction
+      // scroll inertia impulse: symmetric up/down, blended with current heading
       const imp = inertiaVy;
       if (imp !== 0) {
         const sp = Math.hypot(n.vx, n.vy);
         const ux = sp > 1e-4 ? n.vx / sp : 0;
-        const uy = sp > 1e-4 ? n.vy / sp : imp > 0 ? 1 : -1;
-        const align = cfg.inertiaAlign;
-        const mixX = align * ux * Math.abs(imp) * Math.sign(imp);
-        const mixY =
-          (1 - align) * imp + align * uy * Math.abs(imp) * Math.sign(imp);
-        n.vx += mixX;
-        n.vy += mixY;
+        const uy = sp > 1e-4 ? n.vy / sp : 0;
+        const dirY = imp < 0 ? -1 : 1;
+        const mag = Math.min(cfg.inertiaMax ?? 2.0, Math.abs(imp));
+        const a = cfg.inertiaAlign; // 0: vertical, 1: along heading
+        const jx = mag * (a * ux);
+        const jy = mag * (a * uy + (1 - a) * dirY);
+        n.vx += jx;
+        n.vy += jy;
       }
 
       // repulsion from pointer
@@ -469,7 +470,13 @@ function initSkillsField(reduced) {
     end: "bottom 20%",
     onUpdate: (self) => {
       const v = typeof self.getVelocity === "function" ? self.getVelocity() : 0;
-      inertiaVy += (cfg.inertiaGain ?? 0.002) * v;
+      // symmetric smoothing and scaling
+      inertiaVy =
+        inertiaVy * (cfg.inertiaDamping ?? 0.85) +
+        (cfg.inertiaGain ?? 0.002) * v;
+      const lim = cfg.inertiaMax ?? 2.0;
+      if (inertiaVy > lim) inertiaVy = lim;
+      else if (inertiaVy < -lim) inertiaVy = -lim;
     },
   });
 
@@ -972,23 +979,7 @@ function initExperienceTimeline(reduced) {
 }
 
 /* Tech Orbit */
-let orbitTL = null;
-function initTechOrbit(reduced) {
-  const section = document.getElementById("orbit");
-  if (!section || typeof gsap === "undefined") return;
-  const r1 = section.querySelector(".orbit-ring.r1");
-  const r2 = section.querySelector(".orbit-ring.r2");
-  if (reduced) return;
-
-  orbitTL?.kill();
-  orbitTL = gsap.timeline({ repeat: -1, defaults: { ease: "none" } });
-  if (r1) orbitTL.to(r1, { rotate: 360, duration: 60 }, 0);
-  if (r2) orbitTL.to(r2, { rotate: -360, duration: 90 }, 0);
-
-  // pause on hover
-  section.addEventListener("mouseenter", () => orbitTL?.pause());
-  section.addEventListener("mouseleave", () => orbitTL?.resume());
-}
+// Orbit removed
 
 /* Cases FLIP overlays */
 let caseOverlay = null;

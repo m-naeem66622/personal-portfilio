@@ -67,7 +67,6 @@
                     <a class="nav-link hover:text-brand-500" href="#about">About</a>
                     <a class="nav-link hover:text-brand-500" href="#work">Work</a>
                     <a class="nav-link hover:text-brand-500" href="#experience">Experience</a>
-                    <a class="nav-link hover:text-brand-500" href="#orbit">Orbit</a>
                     <a class="nav-link hover:text-brand-500" href="#cases">Cases</a>
                     <a class="nav-link hover:text-brand-500" href="#contact">Contact</a>
                 </div>
@@ -103,7 +102,6 @@
                         <a class="nav-link" href="#about">About</a>
                         <a class="nav-link" href="#work">Work</a>
                         <a class="nav-link" href="#experience">Experience</a>
-                        <a class="nav-link" href="#orbit">Orbit</a>
                         <a class="nav-link" href="#cases">Cases</a>
                         <a class="nav-link" href="#contact">Contact</a>
                     </div>
@@ -124,8 +122,8 @@
 
                 <!-- Foreground visual (masked reveal) -->
                 <div class="hero-stage relative z-10 mx-auto flex h-full max-w-7xl items-center px-6">
-                    <div class="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-2">
-                        <div class="space-y-6">
+                    <div class="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-3">
+                        <div class="space-y-6 col-span-2">
                             <h1 class="hero-title text-5xl font-extrabold tracking-tight md:text-7xl">
                                 <span class="line block" data-split>Muhammad Naeem</span>
                                 <span class="line block" data-split>Full‑Stack Developer</span>
@@ -144,8 +142,9 @@
                         <div class="relative flex justify-center">
                             <div
                                 class="hero-visual relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl ring-1 ring-white/10">
-                                <img src="./assets/blob1.svg" alt="Visual"
-                                    class="absolute inset-0 h-full w-full object-cover" />
+                                <img src="./Profile_Pic_Square.JPG" alt="Muhammad Naeem portrait"
+                                    class="absolute inset-0 h-full w-full object-cover object-right" loading="eager"
+                                    decoding="async" fetchpriority="high" />
                             </div>
                         </div>
                     </div>
@@ -338,34 +337,6 @@
                 </div>
             </section>
 
-            <!-- Tech Orbit -->
-            <section id="orbit" class="orbit relative overflow-hidden py-24">
-                <div class="container mx-auto max-w-5xl px-6">
-                    <h2 class="mb-10 text-center text-3xl font-bold tracking-tight md:text-5xl">Stack Orbit</h2>
-                    <div class="orbit-stage relative mx-auto aspect-square w-full max-w-3xl">
-                        <div
-                            class="orbit-core absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10 backdrop-blur">
-                        </div>
-                        <div
-                            class="orbit-ring r1 absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10">
-                            <span class="logo" style="--a:0deg">React</span>
-                            <span class="logo" style="--a:72deg">Next.js</span>
-                            <span class="logo" style="--a:144deg">GSAP</span>
-                            <span class="logo" style="--a:216deg">Tailwind</span>
-                            <span class="logo" style="--a:288deg">TypeScript</span>
-                        </div>
-                        <div
-                            class="orbit-ring r2 absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10">
-                            <span class="logo" style="--a:0deg">Node.js</span>
-                            <span class="logo" style="--a:60deg">Nest.js</span>
-                            <span class="logo" style="--a:120deg">Express</span>
-                            <span class="logo" style="--a:180deg">MongoDB</span>
-                            <span class="logo" style="--a:240deg">PostgreSQL</span>
-                            <span class="logo" style="--a:300deg">MSSQL</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
             <!-- Cases with FLIP overlays -->
             <section id="cases" class="cases relative overflow-hidden py-24">

@@ -412,43 +412,6 @@ html.dark .project-card {
     transform: translateY(-2px);
 }
 
-/* ============================= */
-/* Orbit                         */
-/* ============================= */
-.orbit-stage {
-    filter: drop-shadow(0 30px 80px rgba(0, 0, 0, 0.35));
-}
-
-.orbit-core {
-    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.08), 0 10px 30px -12px rgba(0, 0, 0, 0.5);
-}
-
-.orbit-ring {
-    position: absolute;
-}
-
-.orbit-ring .logo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * (var(--r, 44px))));
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #e5e7eb;
-    padding: 0.35rem 0.6rem;
-    border-radius: 9999px;
-    font-weight: 600;
-    backdrop-filter: blur(6px);
-    white-space: nowrap;
-}
-
-.orbit-ring.r1 .logo {
-    --r: 112px;
-}
-
-.orbit-ring.r2 .logo {
-    --r: 192px;
-}
 
 /* ============================= */
 /* Cases + FLIP Overlay          */
