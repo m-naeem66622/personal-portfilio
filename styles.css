@@ -562,3 +562,100 @@ html.dark .project-card {
         animation: none;
     }
 }
+
+/* Light theme overrides */
+html:not(.dark) .hero-sub {
+    background: rgba(2, 6, 23, 0.05);
+    border-color: #e2e8f0;
+    color: #0f172a;
+}
+
+html:not(.dark) .tag {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #0f172a;
+}
+
+html:not(.dark) .tag-filter {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #0f172a;
+}
+
+html:not(.dark) .tag-filter.active {
+    background: #e0e7ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
+}
+
+html:not(.dark) .work-card {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.15);
+}
+
+html:not(.dark) .exp-step {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.15);
+}
+
+html:not(.dark) .exp-desc {
+    color: #334155;
+}
+
+html:not(.dark) .case-card {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.15);
+}
+
+html:not(.dark) .case-content {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+}
+
+html:not(.dark) .skill-card {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.15);
+}
+
+/* Light theme polish */
+html:not(.dark) .scroll-indicator {
+    color: #64748b;
+}
+
+html:not(.dark) .work-desc {
+    color: #475569;
+}
+
+html:not(.dark) .exp-line {
+    background: #e2e8f0;
+}
+
+html:not(.dark) .exp-line-progress {
+    background: #6366f1;
+}
+
+html:not(.dark) .case-close {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* Light theme visibility for skill tokens */
+html:not(.dark) .skill-token {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.12);
+}
+
+html:not(.dark) .skill-token span {
+    color: #0f172a;
+}
