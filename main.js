@@ -35,9 +35,8 @@ function setStoredTheme(value) {
 }
 function applyThemeFromStorage() {
   const theme = getStoredTheme();
-  const isDark = theme
-    ? theme === "dark"
-    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  // Default to dark theme when nothing is stored
+  const isDark = theme ? theme === "dark" : true;
   document.documentElement.classList.toggle("dark", isDark);
   const btn = document.getElementById("theme-toggle");
   if (btn) {
@@ -64,6 +63,10 @@ function toggleTheme() {
       moon.classList.toggle("hidden", !isDark);
     }
   }
+  // Update cursor blending without page refresh
+  try {
+    customCursorCtx?.updateTheme?.();
+  } catch {}
 }
 
 /* Initialize GSAP & plugins */
@@ -1058,7 +1061,11 @@ function initCustomCursor(reduced) {
   laserCanvas.style.inset = "0";
   laserCanvas.style.pointerEvents = "none";
   laserCanvas.style.zIndex = "9996";
-  laserCanvas.style.mixBlendMode = "screen";
+  laserCanvas.style.mixBlendMode = document.documentElement.classList.contains(
+    "dark"
+  )
+    ? "screen"
+    : "multiply";
   document.body.appendChild(laserCanvas);
   const lctx = laserCanvas.getContext("2d");
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -1174,7 +1181,10 @@ function initCustomCursor(reduced) {
         const lwGlow = Math.max(0.5, 1.2 - age * 0.6);
         const lwCore = Math.max(0.4, 1.0 - age * 0.6);
         lctx.save();
-        lctx.globalCompositeOperation = "lighter";
+        lctx.globalCompositeOperation =
+          document.documentElement.classList.contains("dark")
+            ? "lighter"
+            : "source-over";
         lctx.lineCap = "round";
         lctx.lineJoin = "round";
         // glow pass
@@ -1327,6 +1337,16 @@ function initCustomCursor(reduced) {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resizeLaser);
       laserCanvas.remove();
+    },
+    updateTheme() {
+      // Adjust canvas blend mode on theme switch and clear artifacts
+      laserCanvas.style.mixBlendMode =
+        document.documentElement.classList.contains("dark")
+          ? "screen"
+          : "multiply";
+      try {
+        lctx.clearRect(0, 0, laserCanvas.width, laserCanvas.height);
+      } catch {}
     },
   };
 }
