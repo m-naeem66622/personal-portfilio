@@ -2,6 +2,13 @@
 :root {
     --header-bg: rgba(255, 255, 255, 0.6);
     --header-border: rgba(226, 232, 240, 0.8);
+    /* Cursor theming */
+    --cursor-size: 10px;
+    --cursor-ring-size: 36px;
+    --cursor-rgb: 99, 102, 241;
+    /* brand-500 */
+    --cursor-glow-rgb: 6, 182, 212;
+    /* cyan-500 */
 }
 
 html.dark {
@@ -658,4 +665,72 @@ html:not(.dark) .skill-token {
 
 html:not(.dark) .skill-token span {
     color: #0f172a;
+}
+
+/* ============================= */
+/* Custom Cursor + Glow Trail    */
+/* ============================= */
+body {
+    cursor: none;
+}
+
+.cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    border-radius: 9999px;
+    background: rgba(var(--cursor-rgb), 1);
+    box-shadow: 0 0 16px rgba(var(--cursor-rgb), 0.8), 0 0 28px rgba(var(--cursor-glow-rgb), 0.55);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--cursor-ring-size);
+    height: var(--cursor-ring-size);
+    border-radius: 9999px;
+    border: 1.5px solid rgba(var(--cursor-rgb), 0.9);
+    box-shadow: 0 0 36px rgba(var(--cursor-rgb), 0.35), inset 0 0 24px rgba(var(--cursor-glow-rgb), 0.2);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9998;
+    mix-blend-mode: screen;
+    opacity: 0;
+    will-change: transform, opacity, width, height;
+}
+
+.cursor-spark {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 9997;
+    background: radial-gradient(circle at 30% 30%, rgba(var(--cursor-rgb), 0.95) 0%, rgba(var(--cursor-glow-rgb), 0.85) 45%, rgba(var(--cursor-rgb), 0.0) 70%);
+    filter: blur(1px);
+    mix-blend-mode: screen;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body {
+        cursor: auto;
+    }
+
+    .cursor-dot,
+    .cursor-ring,
+    .cursor-spark {
+        display: none !important;
+    }
 }

@@ -3,6 +3,7 @@ const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 );
 let smootherInstance = null;
+let customCursorCtx = null;
 
 /* Split text into character spans for animations */
 function splitByChar(el) {
@@ -95,6 +96,7 @@ function initGSAP() {
   initHeroParticles(reduced);
   initSkillsSection(reduced);
   initSkillsField(reduced);
+  initCustomCursor(reduced);
 
   // Header background state on scroll
   const header = document.getElementById("site-header");
@@ -592,6 +594,8 @@ prefersReducedMotion.addEventListener("change", () => {
   ScrollTrigger?.getAll().forEach((st) => st.kill());
   smootherInstance?.kill();
   smootherInstance = null;
+  customCursorCtx?.destroy();
+  customCursorCtx = null;
   initGSAP();
 });
 
@@ -1027,4 +1031,302 @@ function initCasesFLIP(reduced) {
       };
     });
   });
+}
+
+/* Custom Cursor + Glowing Trail (GSAP) */
+function initCustomCursor(reduced) {
+  if (customCursorCtx) {
+    customCursorCtx.destroy();
+    customCursorCtx = null;
+  }
+  // Skip on reduced motion or coarse pointers (touch devices)
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  if (reduced || coarse || typeof gsap === "undefined") return;
+
+  const dot = document.createElement("div");
+  dot.className = "cursor-dot";
+  const ring = document.createElement("div");
+  ring.className = "cursor-ring";
+  document.body.appendChild(dot);
+  document.body.appendChild(ring);
+  // Hide the permanent ring around the dot
+  ring.style.display = "none";
+
+  // Laser trail canvas
+  const laserCanvas = document.createElement("canvas");
+  laserCanvas.style.position = "fixed";
+  laserCanvas.style.inset = "0";
+  laserCanvas.style.pointerEvents = "none";
+  laserCanvas.style.zIndex = "9996";
+  laserCanvas.style.mixBlendMode = "screen";
+  document.body.appendChild(laserCanvas);
+  const lctx = laserCanvas.getContext("2d");
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const resizeLaser = () => {
+    const w = Math.floor(window.innerWidth * DPR);
+    const h = Math.floor(window.innerHeight * DPR);
+    if (laserCanvas.width !== w || laserCanvas.height !== h) {
+      laserCanvas.width = w;
+      laserCanvas.height = h;
+      lctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+  };
+  resizeLaser();
+  window.addEventListener("resize", resizeLaser);
+  const css = getComputedStyle(document.documentElement);
+  const rgbCore = (
+    css.getPropertyValue("--cursor-rgb") || "99, 102, 241"
+  ).trim();
+  const rgbGlow = (
+    css.getPropertyValue("--cursor-glow-rgb") || "6, 182, 212"
+  ).trim();
+  const points = [];
+  const TRAIL_MS = 200;
+  const MAX_POINTS = 500;
+  const dotSizeStr = css.getPropertyValue("--cursor-size") || "10px";
+  const dotSize = parseFloat(dotSizeStr) || 10;
+  const ripples = [];
+  const RIPPLE_MS = 900; // slower, relaxed fade/expansion
+  const REST_DELAY = 220; // time before considering rest
+  const REST_INTERVAL = 800; // cadence of rest ripples
+  let lastMoveTime = performance.now();
+  let restRippleLastTime = 0;
+  let hasPointer = false;
+  let rafId = null;
+  const renderLaser = () => {
+    const now = performance.now();
+    // prune old
+    while (points.length && now - points[0].t > TRAIL_MS) points.shift();
+    lctx.clearRect(0, 0, laserCanvas.width, laserCanvas.height);
+    if (points.length > 1) {
+      lctx.globalCompositeOperation = "source-over";
+      lctx.lineCap = "round";
+      lctx.lineJoin = "round";
+
+      // Estimate width from latest segment speed
+      const a = points[points.length - 2];
+      const b = points[points.length - 1];
+      const speed = Math.hypot(b.x - a.x, b.y - a.y);
+      const coreW = 1.5 + Math.min(8, speed * 0.08);
+      const glowW = coreW * 1;
+
+      // Build a smoothed path using quadratic curves
+      const buildSmoothPath = () => {
+        lctx.beginPath();
+        lctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length - 1; i++) {
+          const p = points[i];
+          const n = points[i + 1];
+          const mx = (p.x + n.x) * 0.5;
+          const my = (p.y + n.y) * 0.5;
+          lctx.quadraticCurveTo(p.x, p.y, mx, my);
+        }
+        lctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
+      };
+
+      // Glow pass with shadow
+      lctx.save();
+      lctx.strokeStyle = `rgba(${rgbGlow}, 0.26)`;
+      lctx.lineWidth = glowW;
+      lctx.shadowColor = `rgba(${rgbGlow}, 0.5)`;
+      lctx.shadowBlur = Math.max(18, glowW * 0.9);
+      buildSmoothPath();
+      lctx.stroke();
+      lctx.restore();
+
+      // Core pass
+      lctx.strokeStyle = `rgba(${rgbCore}, 0.8)`;
+      lctx.lineWidth = coreW;
+      buildSmoothPath();
+      lctx.stroke();
+    }
+    // Emit ripples only when cursor is at rest
+    if (
+      hasPointer &&
+      now - lastMoveTime > REST_DELAY &&
+      now - restRippleLastTime > REST_INTERVAL
+    ) {
+      ripples.push({
+        x: mouseX,
+        y: mouseY,
+        t: now,
+        r0: dotSize * 0.6,
+        r1: dotSize * 2.4,
+      });
+      restRippleLastTime = now;
+    }
+    // Ripple rings (subtle circles near cursor)
+    if (ripples.length) {
+      let write = 0;
+      for (let i = 0; i < ripples.length; i++) {
+        const rp = ripples[i];
+        const age = (now - rp.t) / RIPPLE_MS;
+        if (age <= 0) {
+          // delayed ripple not started yet; keep it
+          ripples[write++] = rp;
+          continue;
+        }
+        if (age >= 1) continue; // finished
+        const t = 1 - Math.pow(1 - age, 2); // easeOutQuad for smoother feel
+        const r = rp.r0 + (rp.r1 - rp.r0) * t;
+        const aGlow = 0.14 * (1 - age);
+        const aCore = 0.35 * (1 - age);
+        const lwGlow = Math.max(0.5, 1.2 - age * 0.6);
+        const lwCore = Math.max(0.4, 1.0 - age * 0.6);
+        lctx.save();
+        lctx.globalCompositeOperation = "lighter";
+        lctx.lineCap = "round";
+        lctx.lineJoin = "round";
+        // glow pass
+        lctx.strokeStyle = `rgba(${rgbGlow}, ${aGlow})`;
+        lctx.lineWidth = lwGlow;
+        lctx.shadowColor = `rgba(${rgbGlow}, ${Math.max(0, aGlow - 0.04)})`;
+        lctx.shadowBlur = 8;
+        lctx.beginPath();
+        lctx.arc(rp.x, rp.y, r, 0, Math.PI * 2);
+        lctx.stroke();
+        // core pass
+        lctx.shadowBlur = 0;
+        lctx.strokeStyle = `rgba(${rgbCore}, ${aCore})`;
+        lctx.lineWidth = lwCore;
+        lctx.beginPath();
+        lctx.arc(rp.x, rp.y, r, 0, Math.PI * 2);
+        lctx.stroke();
+        lctx.restore();
+        ripples[write++] = rp;
+      }
+      ripples.length = write;
+    }
+    rafId = requestAnimationFrame(renderLaser);
+  };
+  rafId = requestAnimationFrame(renderLaser);
+
+  let mouseX = 0,
+    mouseY = 0,
+    prevX = null,
+    prevY = null;
+  gsap.set([dot, ring], { x: -100, y: -100, opacity: 0, scale: 1 });
+
+  const moveDotX = gsap.quickTo(dot, "x", {
+    duration: 0.12,
+    ease: "power3.out",
+  });
+  const moveDotY = gsap.quickTo(dot, "y", {
+    duration: 0.12,
+    ease: "power3.out",
+  });
+  const moveRingX = gsap.quickTo(ring, "x", {
+    duration: 0.28,
+    ease: "power3.out",
+  });
+  const moveRingY = gsap.quickTo(ring, "y", {
+    duration: 0.28,
+    ease: "power3.out",
+  });
+
+  const show = () =>
+    gsap.to([dot, ring], { opacity: 1, duration: 0.18, ease: "power2.out" });
+  const hide = () =>
+    gsap.to([dot, ring], { opacity: 0, duration: 0.18, ease: "power2.out" });
+  // ensure visible even if no mouseenter fires initially
+  show();
+
+  const onMove = (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    moveDotX(mouseX);
+    moveDotY(mouseY);
+    moveRingX(mouseX);
+    moveRingY(mouseY);
+    const now = performance.now();
+    if (
+      !points.length ||
+      Math.hypot(
+        mouseX - points[points.length - 1].x,
+        mouseY - points[points.length - 1].y
+      ) > 1.5
+    ) {
+      points.push({ x: mouseX, y: mouseY, t: now });
+      if (points.length > MAX_POINTS)
+        points.splice(0, points.length - MAX_POINTS);
+    } else {
+      // update timestamp on latest point to keep trail lively when stopped
+      points[points.length - 1].t = now;
+    }
+    hasPointer = true;
+    lastMoveTime = now;
+  };
+
+  const onEnter = () => show();
+  const onLeave = () => {
+    hide();
+    prevX = prevY = null;
+  };
+
+  window.addEventListener("mousemove", onMove);
+  window.addEventListener("mouseenter", onEnter);
+  window.addEventListener("mouseleave", onLeave);
+
+  // Click pulse + burst
+  const onDown = () => {
+    // keep slight tactile feedback even though ring is hidden
+    gsap.to(ring, { scale: 0.9, duration: 0.16, ease: "power2.out" });
+    const now = performance.now();
+    const count = 3;
+    const gap = 140; // ms between ripples in burst
+    for (let i = 0; i < count; i++) {
+      ripples.push({
+        x: mouseX,
+        y: mouseY,
+        t: now + i * gap, // delayed start for smoother burst
+        r0: dotSize * 0.6,
+        r1: dotSize * (3.2 + i * 1.2),
+      });
+    }
+  };
+  const onUp = () =>
+    gsap.to(ring, { scale: 1, duration: 0.2, ease: "power2.out" });
+  window.addEventListener("mousedown", onDown);
+  window.addEventListener("mouseup", onUp);
+
+  // Hover affordances on interactive elements
+  const isInteractive = (el) => {
+    if (!el) return false;
+    const n = el.closest(
+      "a, button, [role='button'], .btn, input, textarea, select, .case-card, .work-card, .skill-card, .tag, .tag-filter"
+    );
+    return Boolean(n);
+  };
+  const onOver = (e) => {
+    if (isInteractive(e.target)) {
+      gsap.to(ring, { scale: 1.35, duration: 0.18, ease: "power2.out" });
+      gsap.to(dot, { scale: 0.9, duration: 0.18, ease: "power2.out" });
+    }
+  };
+  const onOut = (e) => {
+    if (isInteractive(e.target)) {
+      gsap.to(ring, { scale: 1, duration: 0.2, ease: "power2.out" });
+      gsap.to(dot, { scale: 1, duration: 0.2, ease: "power2.out" });
+    }
+  };
+  document.addEventListener("mouseover", onOver, true);
+  document.addEventListener("mouseout", onOut, true);
+
+  customCursorCtx = {
+    destroy() {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseenter", onEnter);
+      window.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
+      document.removeEventListener("mouseover", onOver, true);
+      document.removeEventListener("mouseout", onOut, true);
+      gsap.killTweensOf([dot, ring]);
+      dot.remove();
+      ring.remove();
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resizeLaser);
+      laserCanvas.remove();
+    },
+  };
 }
